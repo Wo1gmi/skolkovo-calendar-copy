@@ -34,7 +34,7 @@ def main():
     parser.add_argument('--assets', type=Path, default=Path('library-assets'))
     parser.add_argument('--publish', action='store_true')
     args = parser.parse_args()
-    repo = os.environ.get('GITHUB_REPOSITORY', 'Wo1gmi/skolkovo-calendar')
+    repo = os.environ.get('GITHUB_REPOSITORY', 'Wo1gmi/skolkovo-materials')
     args.output.mkdir(parents=True, exist_ok=True)
     previews = args.output / 'previews'
     previews.mkdir(exist_ok=True)
@@ -201,7 +201,7 @@ def main():
             if view.returncode:
                 command('gh', 'release', 'create', tag, '--repo', repo,
                         '--target', os.environ.get('GITHUB_SHA', 'main'), '--title', 'Материалы ' + year,
-                        '--notes', 'Учебные материалы по предметам. ZIP по году и по предметам; отдельные оригиналы. Каталог: https://wo1gmi.github.io/skolkovo-calendar/ . Выгрузка частичная: список ошибок в manifest.json архивов предметов.')
+                        '--notes', 'Учебные материалы по предметам. ZIP по году и по предметам; отдельные оригиналы. Каталог: https://wo1gmi.github.io/skolkovo-materials/ . Выгрузка частичная: список ошибок в manifest.json архивов предметов.')
             # Upload in batches to keep command lengths bounded. Existing names are updated.
             assets = sorted(asset_dir.iterdir())
             existing_release = json.loads(command('gh', 'api', 'repos/' + repo + '/releases/tags/' + tag))

@@ -47,7 +47,9 @@ jobs:
         run: |
           mkdir -p library-input release-cache
           for year in 2024 2025 2026; do
-            gh release download "materials-$year" --pattern "materials-$year.zip" --dir release-cache
+            # A new copy of the repository has no releases yet: seed it from the old one.
+            gh release download "materials-$year" --repo "$GITHUB_REPOSITORY" --pattern "materials-$year.zip" --dir release-cache ||
+              gh release download "materials-$year" --repo Wo1gmi/skolkovo-calendar --pattern "materials-$year.zip" --dir release-cache
             unzip -q -o "release-cache/materials-$year.zip" -d library-input
           done
       - run: python -u scripts/publish_lms_library.py --publish
