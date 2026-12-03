@@ -12,7 +12,7 @@ import zipfile
 from pathlib import Path
 from urllib.parse import quote
 from material_reader import build_reader
-from material_exclusions import is_excluded, inspect_content, EXCLUDED_RELEASE_ASSETS
+from material_exclusions import is_excluded, inspect_content, EXCLUDED_RELEASE_ASSETS, EXCLUDED_DIGESTS
 
 
 def command(*args):
@@ -74,7 +74,7 @@ def main():
             if not source.is_file() or source.parent != folder:
                 raise RuntimeError('Missing source file')
             digest = sha(source)
-            matched = is_excluded(name)
+            matched = digest in EXCLUDED_DIGESTS or is_excluded(name)
             issue = None
             if not matched:
                 if digest not in inspection_cache:
