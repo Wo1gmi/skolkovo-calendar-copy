@@ -39,3 +39,33 @@ class LiveAuditTests(unittest.TestCase):
         self.assertNotIn('Private', output.getvalue())
         self.assertNotIn('old room', output.getvalue())
         self.assertNotIn('private-calendar', output.getvalue())
+
+
+class ScopedContentAuditTests(unittest.TestCase):
+    def item(self, identifier=1, title='Finance · Private Teacher'):
+        return dict(id=identifier, title=title, teachers='Private Teacher', note='Private note',
+                    start='2026-12-04 10:00:00', end='2026-12-04 11:30:00', room='201')
+
+    def test_reports_actual_field_mismatch_and_scopes_target(self):
+        import json
+        item = self.item()
+        actual = sync.event_body(item, TZ)
+        actual['location'] = '202'
+        actual['start'] = {'dateTime': '2026-12-04T07:00:00+00:00'}
+        result = sync.audit_calendar_content([item], [actual], TZ, '2026-12-04', 'Finance')
+        self.assertEqual(result['compared'], 1)
+        self.assertEqual(result['field_mismatches'],
+                         dict(summary=0, description=0, location=1, start=0, end=0))
+        self.assertEqual(len(result['target_checks']), 1)
+        self.assertFalse(result['target_checks'][0]['fields_match']['location'])
+        self.assertNotIn('Private', json.dumps(result))
+        self.assertNotIn('Finance', json.dumps(result))
+
+    def test_missing_managed_event_cannot_be_satisfied_by_manual_event(self):
+        item = self.item()
+        manual = sync.event_body(item, TZ)
+        manual.pop('extendedProperties')
+        result = sync.audit_calendar_content([item], [manual], TZ)
+        self.assertEqual(result['missing'], 1)
+        self.assertEqual(result['compared'], 0)
+        self.assertEqual(result['target_checks'], [])
